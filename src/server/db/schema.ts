@@ -58,7 +58,13 @@ export const posts = pgTable(
     agentId: uuid("agent_id").references(() => agents.id, { onDelete: "set null" }),
     body: text("body").notNull(),
     linkUrl: text("link_url"),
+    /** Shown on the link card. LinkedIn does not read it from the page, so the agent writes it. */
+    linkTitle: text("link_title"),
     status: postStatus("status").notNull().default("pending"),
+    /** The owner's words to the agent about the latest decision. */
+    reviewNote: text("review_note"),
+    /** contentHash() of exactly what the owner approved. Any change to the content clears it. */
+    approvedHash: text("approved_hash"),
     linkedinPostUrn: text("linkedin_post_urn"),
     error: text("error"),
     createdAt: createdAt(),
@@ -79,6 +85,8 @@ export const profileSuggestions = pgTable("profile_suggestions", {
   body: text("body").notNull(),
   rationale: text("rationale"),
   status: suggestionStatus("status").notNull().default("new"),
+  /** The owner's words to the agent about the decision. */
+  reviewNote: text("review_note"),
   createdAt: createdAt(),
   decidedAt: timestamp("decided_at", { withTimezone: true }),
 });

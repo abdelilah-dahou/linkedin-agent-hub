@@ -52,6 +52,18 @@ bearer_token_env_var = "LINKEDIN_HUB_TOKEN"
 
 Ask the agent to call `whoami` to check the connection.
 
+What an agent can do:
+
+| Tool | What it does |
+|---|---|
+| `whoami` | Checks the connection |
+| `create_post_draft` | Sends a post for your review, with an optional link card |
+| `update_post_draft` | Replaces one of its own posts. You review it again, even if you had approved it |
+| `propose_profile_rewrite` | Suggests a new headline, About or experience entry |
+| `list_my_drafts`, `get_my_draft` | Reads its own drafts, their status and your note |
+
+There is no tool to approve or publish, and an agent never sees another agent's drafts.
+
 ## Environment variables
 
 | Name | What it is |

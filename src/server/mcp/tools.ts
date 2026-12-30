@@ -2,6 +2,7 @@ import "server-only";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { agentFromAuth } from "./auth";
+import { registerDraftTools } from "./draft-tools";
 
 // Every tool an agent can call. Tools that change data must:
 //  - validate input with a zod schema (inputSchema),
@@ -9,6 +10,7 @@ import { agentFromAuth } from "./auth";
 //  - never publish to LinkedIn: agents create drafts, the owner approves them.
 
 export function registerTools(server: McpServer): void {
+  registerDraftTools(server);
   server.registerTool(
     "whoami",
     {
