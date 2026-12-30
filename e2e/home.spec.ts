@@ -11,5 +11,5 @@ test("the home page explains the three steps @smoke", async ({ page }) => {
 test("the health check reports the database @smoke", async ({ request }) => {
   const response = await request.get("/api/health");
   expect(response.status()).toBe(200);
-  expect(await response.json()).toEqual({ ok: true, database: "up" });
+  expect(await response.json()).toEqual({ ok: true, database: "up", version: "dev" });
 });
