@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { NavLink } from "@/components/nav-link";
 import { Wordmark } from "@/components/wordmark";
 import { signOut } from "./actions";
 import { ConnectionNotice } from "./connection-notice";
@@ -15,6 +16,10 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
             </button>
           </form>
         </div>
+        <nav aria-label="Dashboard" className="mx-auto flex w-full max-w-4xl gap-5 overflow-x-auto px-4">
+          <NavLink href="/dashboard">Posts</NavLink>
+          <NavLink href="/dashboard/agents">Agents</NavLink>
+        </nav>
       </header>
       <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-6 sm:py-10">
         <Suspense>

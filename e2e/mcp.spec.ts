@@ -1,22 +1,12 @@
-import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { expect, test } from "@playwright/test";
-import { e2eAgent } from "./fixtures";
+import { connectAgent, e2eAgent } from "./fixtures";
 
 // The journey every agent takes: connect to /api/mcp with its token, list tools, call one.
-
-async function connect(baseURL: string, token: string): Promise<Client> {
-  const client = new Client({ name: "e2e", version: "1.0.0" });
-  const transport = new StreamableHTTPClientTransport(new URL("/api/mcp", baseURL), {
-    requestInit: { headers: { Authorization: `Bearer ${token}` } },
-  });
-  await client.connect(transport);
-  return client;
-}
 
 test("an agent connects with its token and identifies itself @smoke", async ({ baseURL }) => {
   const agent = e2eAgent();
   if (!baseURL) throw new Error("No baseURL configured.");
-  const client = await connect(baseURL, agent.token);
+  const client = await connectAgent(baseURL, agent.token);
   try {
     const { tools } = await client.listTools();
     expect(tools.map((tool) => tool.name)).toContain("whoami");

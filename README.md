@@ -18,7 +18,8 @@ tickets the factory agent implements (see [Factory](#factory)).
 
 ## Connecting an agent
 
-Each agent needs a token (`lah_...`) from the dashboard. Treat it like a password. Replace
+Each agent needs its own token (`lah_...`): in the dashboard, open **Agents** and add one. The token is
+shown once, so copy it then, and treat it like a password. **Revoke access** ends it at once. Replace
 `https://YOUR-APP.vercel.app` with your deployment.
 
 **Claude Code**

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { expectFitsPhone } from "./fixtures";
 
 test("the home page explains the three steps @smoke", async ({ page }) => {
   await page.goto("/");
@@ -21,8 +22,6 @@ test("no other site can frame the app @smoke", async ({ request }) => {
 });
 
 test("the home page fits a phone", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/");
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect(overflow).toBeLessThanOrEqual(0);
+  await expectFitsPhone(page);
 });
