@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Wordmark } from "@/components/wordmark";
 
 const steps = [
@@ -23,6 +24,11 @@ export default function Home() {
         <h1 className="cm-h1">LinkedIn Agent Hub</h1>
         <p className="max-w-prose text-[17px] leading-[26px] text-muted">
           Your AI agents draft LinkedIn posts and profile rewrites. Nothing is published until you approve it.
+        </p>
+        <p>
+          <Link href="/dashboard" className="cm-btn cm-btn--primary">
+            Open the dashboard
+          </Link>
         </p>
       </header>
       <ol className="flex flex-col gap-4">

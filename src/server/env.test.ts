@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { afterEach, describe, expect, it } from "vitest";
-import { databaseUrl, tokenEncryptionKey } from "./env";
+import { appOrigin, databaseUrl, linkedinApp, tokenEncryptionKey } from "./env";
 
 const saved = { ...process.env };
 afterEach(() => {
@@ -37,5 +37,29 @@ describe("databaseUrl", () => {
     expect(databaseUrl()).toBe("postgres://user@db.example.invalid:5432/app");
     process.env.DATABASE_URL = "mysql://user@db.example.invalid/app";
     expect(() => databaseUrl()).toThrow(/DATABASE_URL/);
+  });
+});
+
+describe("appOrigin", () => {
+  it("prefers APP_ORIGIN, then Vercel's production domain, then localhost", () => {
+    process.env.APP_ORIGIN = "https://hub.example.invalid/some/path";
+    process.env.VERCEL_PROJECT_PRODUCTION_URL = "hub.vercel.app";
+    expect(appOrigin()).toBe("https://hub.example.invalid");
+    delete process.env.APP_ORIGIN;
+    expect(appOrigin()).toBe("https://hub.vercel.app");
+    delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
+    expect(appOrigin()).toMatch(/^http:\/\/localhost:/);
+  });
+});
+
+describe("linkedinApp", () => {
+  it("needs both values and is never available in a preview", () => {
+    process.env.LINKEDIN_CLIENT_ID = "id";
+    delete process.env.LINKEDIN_CLIENT_SECRET;
+    expect(linkedinApp()).toBeNull();
+    process.env.LINKEDIN_CLIENT_SECRET = "shh";
+    expect(linkedinApp()).toEqual({ clientId: "id", clientSecret: "shh" });
+    process.env.VERCEL_ENV = "preview";
+    expect(linkedinApp()).toBeNull();
   });
 });

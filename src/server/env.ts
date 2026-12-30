@@ -27,3 +27,26 @@ export function databaseUrl(): string {
 export function tokenEncryptionKey(): Buffer {
   return read("TOKEN_ENCRYPTION_KEY", encryptionKeySchema);
 }
+
+/** This app's public address: APP_ORIGIN if set, else Vercel's production domain, else localhost. */
+export function appOrigin(): string {
+  const configured = process.env.APP_ORIGIN?.trim();
+  if (configured) return new URL(configured).origin;
+  const production = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  if (production) return `https://${production}`;
+  return `http://localhost:${process.env.PORT ?? 3000}`;
+}
+
+/** The LinkedIn developer app, or null when sign-in is not set up. */
+export function linkedinApp(): { clientId: string; clientSecret: string } | null {
+  // A preview runs unmerged code on a copy of the production data: it never talks to LinkedIn.
+  if (process.env.VERCEL_ENV === "preview") return null;
+  const clientId = process.env.LINKEDIN_CLIENT_ID?.trim();
+  const clientSecret = process.env.LINKEDIN_CLIENT_SECRET?.trim();
+  return clientId && clientSecret ? { clientId, clientSecret } : null;
+}
+
+/** The only LinkedIn member who may sign in, or null until the owner has set it. */
+export function ownerLinkedinSub(): string | null {
+  return process.env.OWNER_LINKEDIN_SUB?.trim() || null;
+}

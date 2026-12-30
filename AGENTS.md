@@ -24,7 +24,7 @@ What LinkedIn allows a self-serve app, and so what this app can do:
 
 | Capability | LinkedIn permission | In this app |
 |---|---|---|
-| Sign in, read name, photo, email | `openid profile email` | Owner sign-in and profile card |
+| Sign in, read the name | `openid profile` | Owner sign-in |
 | Publish a post as the member | `w_member_social` (Share on LinkedIn) | Approved posts are published |
 | Edit headline, About, experience | Partner-only (Profile Edit API) | Agents write suggestions; the owner pastes them in by hand |
 | Read the member's post history | Partner-only (`r_member_social`) | Not available: the app keeps its own record of what it published |
@@ -60,7 +60,7 @@ owner before expiry and offer to reconnect.
 |---|---|
 | `src/app/` | Pages and route handlers. Server Components by default. |
 | `src/app/api/mcp/route.ts` | The MCP endpoint. Tools are registered in `src/server/mcp/`. |
-| `src/server/` | All server logic: `env.ts`, `db/`, `crypto.ts`, `agents.ts`, `audit.ts`, `mcp/`, and `linkedin/` (the API client, to be built). |
+| `src/server/` | All server logic: `env.ts`, `db/`, `crypto.ts`, `agents.ts`, `audit.ts`, `mcp/`, `auth/` (owner sign-in and sessions), and `linkedin/` (the API client). |
 | `src/components/` | UI components. No database or secrets. |
 | `e2e/` | Playwright journeys. |
 | `drizzle/` | Generated SQL migrations. |
@@ -72,9 +72,10 @@ owner before expiry and offer to reconnect.
   Validate every input with a zod `inputSchema`. Get the caller with
   `agentFromAuth(ctx.http?.authInfo)`. An agent may only see and change its own drafts. Return
   `structuredContent` alongside the text.
-- **Owner auth (to be built):** sign-in with LinkedIn (OpenID Connect). Only the member whose `sub`
-  equals `OWNER_LINKEDIN_SUB` may sign in. Every owner-only page, route handler and Server Action
-  checks the session on the server; `proxy.ts` alone is not enough.
+- **Owner auth:** sign-in with LinkedIn (OpenID Connect), in `src/server/auth/`. Only the member
+  whose `sub` equals `OWNER_LINKEDIN_SUB` may sign in; while it is unset, nobody can. Every
+  owner-only page, route handler and Server Action starts with `await requireOwner()`;
+  `proxy.ts` alone is not enough.
 - **Next.js 16:** Cache Components are on, so request-time data belongs inside `<Suspense>`.
   Middleware is `proxy.ts`. Read the guide in `node_modules/next/dist/docs/` before using an API.
 - **LinkedIn calls:** all go through one client in `src/server/linkedin/`, so tests can stub
@@ -98,7 +99,8 @@ merge.
 - Put unit tests next to the code as `*.test.ts` (Vitest). Tests that need the database use
   `describe.runIf(process.env.DATABASE_URL)` and delete the rows they create.
 - Every user-facing flow gets a Playwright journey in `e2e/`. Tag it `@smoke` if every PR should
-  run it. Mock only LinkedIn's HTTP API, never this app's own database or routes.
+  run it. Mock only LinkedIn's HTTP API (`e2e/fake-linkedin.mjs`), never this app's own
+  database or routes.
 - A bug fix comes with a test that fails without the fix.
 
 ## 6. Running it locally
