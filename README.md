@@ -57,9 +57,34 @@ Ask the agent to call `whoami` to check the connection.
 |---|---|
 | `DATABASE_URL` | Postgres connection string. Set by the Neon integration on Vercel. |
 | `TOKEN_ENCRYPTION_KEY` | 32 random bytes, base64 (`openssl rand -base64 32`). Encrypts LinkedIn tokens at rest. |
+| `LINKEDIN_CLIENT_ID` | From your LinkedIn developer app, Auth tab. |
+| `LINKEDIN_CLIENT_SECRET` | From the same place. |
+| `OWNER_LINKEDIN_SUB` | Your LinkedIn member ID for this app. The only account that can sign in. |
+| `APP_ORIGIN` | Optional. The app's public address, if it is not Vercel's production domain. |
 
-The LinkedIn sign-in ticket adds `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` and
-`OWNER_LINKEDIN_SUB`. Set real values in Vercel (Settings → Environment Variables), never in git.
+Set real values in Vercel (Settings → Environment Variables), never in git. Set everything except
+`DATABASE_URL` for **Production only**: previews run unmerged code on a copy of the production
+database, and without these values they can neither read your LinkedIn token nor post.
+
+## Connecting LinkedIn
+
+1. On the [LinkedIn developer portal](https://www.linkedin.com/developers/apps), create an app. It
+   asks for a name, a LinkedIn Page, a privacy policy URL and a logo.
+2. In the app's **Products** tab, add **Sign In with LinkedIn using OpenID Connect** and
+   **Share on LinkedIn**.
+3. In the **Auth** tab, add this redirect URL, with your own domain:
+   `https://YOUR-APP.vercel.app/auth/linkedin/callback`
+4. In Vercel, add `TOKEN_ENCRYPTION_KEY`, `LINKEDIN_CLIENT_ID` and `LINKEDIN_CLIENT_SECRET` for
+   Production, then redeploy.
+5. Open the app and sign in. With no owner set, it shows your name and member ID and lets nobody in.
+   Check that the name is yours.
+6. Add that ID as `OWNER_LINKEDIN_SUB` for Production, redeploy, and sign in again.
+
+The ID is different for every LinkedIn app, so repeat steps 5 and 6 (with `OWNER_LINKEDIN_SUB`
+removed) if you ever replace the LinkedIn app. Changing the value signs everyone out.
+
+LinkedIn access lasts 60 days. The dashboard warns you 7 days before it ends, and **Reconnect
+LinkedIn** renews it.
 
 ## Development
 

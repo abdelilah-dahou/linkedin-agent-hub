@@ -25,6 +25,15 @@ export const linkedinConnection = pgTable("linkedin_connection", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/** Signed-in browsers of the owner. The token lives only in the browser's cookie. */
+export const ownerSessions = pgTable("owner_sessions", {
+  /** SHA-256 of the session token. */
+  tokenHash: text("token_hash").primaryKey(),
+  memberSub: text("member_sub").notNull(),
+  createdAt: createdAt(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
+
 /** An AI agent (Codex, Claude, Antigravity, ...) allowed to call the MCP endpoint. */
 export const agents = pgTable("agents", {
   id: uuid("id").primaryKey().defaultRandom(),
