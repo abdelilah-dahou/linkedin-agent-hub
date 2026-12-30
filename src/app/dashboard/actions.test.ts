@@ -27,13 +27,17 @@ const actions = Object.entries(modules).flatMap(([file, exports]) =>
 );
 
 describe("dashboard Server Actions", () => {
-  it("are found", () => expect(actions.length).toBeGreaterThanOrEqual(3));
+  it("are found", () => expect(actions.length).toBeGreaterThanOrEqual(7));
 
   it.each(actions)("$name turns away anyone who is not the owner", async ({ action }) => {
     const form = new FormData();
     form.set("id", "8b9f4b7e-0c55-4f0e-9f43-5a3f1f7a3c11");
     form.set("name", "intruder");
     form.set("client", "other");
+    form.set("seenHash", "a".repeat(64));
+    form.set("text", "intruder");
+    form.set("note", "intruder");
+    form.set("status", "applied");
     // Form actions take the form first; useActionState actions take it second.
     await expect(action(action.length > 1 ? {} : form, form)).rejects.toThrow("redirected to /sign-in");
   });

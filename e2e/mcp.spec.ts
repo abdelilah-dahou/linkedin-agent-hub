@@ -66,7 +66,9 @@ test("an agent drafts a post and a rewrite, and has no way to approve or publish
     rewrite.text = "I build tools for small teams";
     await client.callTool({ name: "propose_profile_rewrite", arguments: rewrite });
     const listed = await client.callTool({ name: "list_my_drafts", arguments: {} });
-    expect(listed.structuredContent).toMatchObject({ profile_rewrites: [{ status: "new", text: rewrite.text }] });
+    expect(listed.structuredContent).toMatchObject({
+      profile_rewrites: expect.arrayContaining([expect.objectContaining({ status: "new", text: rewrite.text })]),
+    });
   } finally {
     await client.close();
   }

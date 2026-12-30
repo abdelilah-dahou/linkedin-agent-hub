@@ -54,8 +54,8 @@ test("a made-up session cookie does not open the dashboard @smoke", async ({ pag
   await page
     .context()
     .addCookies([{ name: SESSION_COOKIE, value: "A".repeat(43), domain: "127.0.0.1", path: "/", secure: true }]);
-  for (const path of ["/dashboard", "/dashboard/agents"]) {
-    await page.goto(path);
+  for (const path of ["", "/profile", "/agents", "/activity", "/posts/8b9f4b7e-0c55-4f0e-9f43-5a3f1f7a3c11"]) {
+    await page.goto(`/dashboard${path}`);
     await expect(page).toHaveURL(/\/sign-in$/);
     await expect(page.getByText("Connected to LinkedIn")).toHaveCount(0);
   }
