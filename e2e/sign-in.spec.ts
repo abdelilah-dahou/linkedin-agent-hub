@@ -54,9 +54,11 @@ test("a made-up session cookie does not open the dashboard @smoke", async ({ pag
   await page
     .context()
     .addCookies([{ name: SESSION_COOKIE, value: "A".repeat(43), domain: "127.0.0.1", path: "/", secure: true }]);
-  await page.goto("/dashboard");
-  await expect(page).toHaveURL(/\/sign-in$/);
-  await expect(page.getByText("Connected to LinkedIn")).toHaveCount(0);
+  for (const path of ["/dashboard", "/dashboard/agents"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/sign-in$/);
+    await expect(page.getByText("Connected to LinkedIn")).toHaveCount(0);
+  }
 });
 
 test("before an owner is set, a visitor only learns their own member ID @smoke", async ({ page }) => {
