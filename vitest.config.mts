@@ -12,5 +12,7 @@ export default defineConfig({
   test: {
     include: ["src/**/*.test.ts"],
     environment: "node",
+    // Database tests share one database, and this app has one LinkedIn connection.
+    fileParallelism: false,
   },
 });

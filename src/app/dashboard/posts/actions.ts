@@ -5,6 +5,7 @@ import { z } from "zod";
 import { requireOwner } from "@/server/auth/owner";
 import { getDb } from "@/server/db";
 import { postContentSchema } from "@/server/drafts/content";
+import { publishPost, resolveUnknown } from "@/server/drafts/publish";
 import { approvePost, editPost, rejectPost } from "@/server/drafts/review";
 
 export interface ActionState {
@@ -46,6 +47,26 @@ export async function saveEdit(_previous: ActionState, form: FormData): Promise<
   });
   if (!content.success) return { error: content.error.issues[0]?.message ?? "Check the text and the link." };
   const outcome = await editPost(getDb(), reading.data, content.data);
+  refresh();
+  return outcome;
+}
+
+export async function publish(form: FormData): Promise<ActionState> {
+  await requireOwner();
+  const reading = readingSchema.safeParse(Object.fromEntries(form));
+  if (!reading.success) return INVALID;
+  const outcome = await publishPost(getDb(), reading.data.id, reading.data.seenHash);
+  refresh();
+  return outcome;
+}
+
+const answerSchema = z.object({ id: z.uuid(), online: z.enum(["yes", "no"]) });
+
+export async function resolve(form: FormData): Promise<ActionState> {
+  await requireOwner();
+  const answer = answerSchema.safeParse(Object.fromEntries(form));
+  if (!answer.success) return INVALID;
+  const outcome = await resolveUnknown(getDb(), answer.data.id, answer.data.online === "yes");
   refresh();
   return outcome;
 }

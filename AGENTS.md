@@ -80,6 +80,9 @@ owner before expiry and offer to reconnect.
   Middleware is `proxy.ts`. Read the guide in `node_modules/next/dist/docs/` before using an API.
 - **LinkedIn calls:** all go through one client in `src/server/linkedin/`, so tests can stub
   `fetch`. Send the `LinkedIn-Version` header the Posts API requires.
+- **Publishing:** `src/server/drafts/publish.ts` is the only path to LinkedIn's Posts API. It commits
+  the claim before it sends, sends once, and never retries. A lost answer is `unknown`, and only the
+  owner may resolve it. Keep it that way: LinkedIn cannot recognise a repeated request.
 
 ## 4. Gates: run them before you finish
 

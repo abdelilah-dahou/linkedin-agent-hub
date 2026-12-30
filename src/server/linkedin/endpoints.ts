@@ -17,6 +17,6 @@ export function oauthUrl(path: "authorization" | "accessToken"): string {
   return `${fakeLinkedIn() ?? "https://www.linkedin.com"}/oauth/v2/${path}`;
 }
 
-export function apiUrl(path: "/v2/userinfo"): string {
+export function apiUrl(path: "/v2/userinfo" | "/rest/posts"): string {
   return `${fakeLinkedIn() ?? "https://api.linkedin.com"}${path}`;
 }

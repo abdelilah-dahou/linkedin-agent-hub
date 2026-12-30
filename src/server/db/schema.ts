@@ -6,7 +6,18 @@ import { bigserial, boolean, index, jsonb, pgEnum, pgTable, text, timestamp, uui
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 
 export const agentClient = pgEnum("agent_client", ["codex", "claude", "antigravity", "other"]);
-export const postStatus = pgEnum("post_status", ["pending", "approved", "rejected", "published", "failed"]);
+export const postStatus = pgEnum("post_status", [
+  "pending",
+  "approved",
+  "rejected",
+  "published",
+  /** LinkedIn refused it: it is certainly not online, and may be tried again. */
+  "failed",
+  /** One attempt is under way. */
+  "publishing",
+  /** LinkedIn's answer was lost: the post may be online. Never retried without the owner's word. */
+  "unknown",
+]);
 export const profileSection = pgEnum("profile_section", ["headline", "about", "experience"]);
 export const suggestionStatus = pgEnum("suggestion_status", ["new", "applied", "dismissed"]);
 
@@ -67,6 +78,9 @@ export const posts = pgTable(
     approvedHash: text("approved_hash"),
     linkedinPostUrn: text("linkedin_post_urn"),
     error: text("error"),
+    /** The one attempt allowed to record a result. Set together with status "publishing". */
+    publishAttempt: uuid("publish_attempt"),
+    publishStartedAt: timestamp("publish_started_at", { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
     decidedAt: timestamp("decided_at", { withTimezone: true }),

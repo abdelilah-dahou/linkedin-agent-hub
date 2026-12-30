@@ -1,16 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { connectAgent, e2eAgent, expectFitsPhone, signIn } from "./fixtures";
-
-async function agentCalls(baseURL: string, name: string, args: Record<string, unknown>) {
-  const client = await connectAgent(baseURL, e2eAgent().token);
-  try {
-    const result = await client.callTool({ name, arguments: args });
-    expect(result.isError).toBeFalsy();
-    return result.structuredContent as { id: string; status: string; review_note: string | null };
-  } finally {
-    await client.close();
-  }
-}
+import { agentCalls, expectFitsPhone, signIn } from "./fixtures";
 
 test("the owner rejects, edits and approves a draft @smoke", async ({ page, baseURL }) => {
   const { id } = await agentCalls(baseURL!, "create_post_draft", { text: "We are hiring!\n\n<b>Not bold</b>" });

@@ -27,7 +27,7 @@ const actions = Object.entries(modules).flatMap(([file, exports]) =>
 );
 
 describe("dashboard Server Actions", () => {
-  it("are found", () => expect(actions.length).toBeGreaterThanOrEqual(7));
+  it("are found", () => expect(actions.length).toBeGreaterThanOrEqual(9));
 
   it.each(actions)("$name turns away anyone who is not the owner", async ({ action }) => {
     const form = new FormData();
@@ -38,6 +38,7 @@ describe("dashboard Server Actions", () => {
     form.set("text", "intruder");
     form.set("note", "intruder");
     form.set("status", "applied");
+    form.set("online", "no");
     // Form actions take the form first; useActionState actions take it second.
     await expect(action(action.length > 1 ? {} : form, form)).rejects.toThrow("redirected to /sign-in");
   });

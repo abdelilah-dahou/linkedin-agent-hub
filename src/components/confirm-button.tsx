@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useId, useRef } from "react";
+import { type ReactNode, useId, useRef, useState } from "react";
 import { SubmitButton } from "./submit-button";
 
 interface ConfirmButtonProps {
@@ -9,16 +9,18 @@ interface ConfirmButtonProps {
   title: string;
   /** What will happen, in the dialog. */
   children: ReactNode;
-  action: (form: FormData) => Promise<void>;
+  /** May answer with a problem, which the dialog shows. */
+  action: (form: FormData) => Promise<{ error?: string } | void>;
   /** Hidden values sent with the action. */
   fields: Record<string, string>;
-  variant: "primary" | "danger";
+  variant: "primary" | "secondary" | "danger";
 }
 
 /** A button for something that cannot be undone: it asks first, in a dialog. */
 export function ConfirmButton({ label, title, children, action, fields, variant }: ConfirmButtonProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const [error, setError] = useState<string>();
   return (
     <>
       <button type="button" className={`cm-btn cm-btn--${variant}`} onClick={() => dialog.current?.showModal()}>
@@ -28,14 +30,20 @@ export function ConfirmButton({ label, title, children, action, fields, variant 
         <form
           className="flex flex-col gap-4"
           action={async (form) => {
-            await action(form);
-            dialog.current?.close();
+            const result = await action(form);
+            setError(result?.error);
+            if (!result?.error) dialog.current?.close();
           }}
         >
           <h2 id={titleId} className="cm-h3">
             {title}
           </h2>
           <div className="text-muted">{children}</div>
+          {error && (
+            <p className="cm-error" role="alert">
+              {error}
+            </p>
+          )}
           {Object.entries(fields).map(([name, value]) => (
             <input key={name} type="hidden" name={name} value={value} />
           ))}
