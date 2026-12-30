@@ -7,9 +7,11 @@ import { Alert } from "@/components/alert";
 import { formatTime } from "@/components/format";
 import { requireOwner } from "@/server/auth/owner";
 import { getDb } from "@/server/db";
+import { currentStatus } from "@/server/drafts/publish";
 import { getPost } from "@/server/drafts/review";
 import { PostStatus } from "../status";
 import { PostReview } from "./post-review";
+import { PublishStatus } from "./publish-status";
 
 export const metadata: Metadata = { title: "Review a post · LinkedIn Agent Hub" };
 
@@ -19,7 +21,7 @@ async function Post({ params }: Pick<PageProps<"/dashboard/posts/[id]">, "params
   const found = id.success ? await getPost(getDb(), id.data) : null;
   if (!found) notFound();
   const { post, agentName, hash } = found;
-  const { status } = post;
+  const status = currentStatus(post);
   return (
     <>
       <div className="flex flex-wrap items-center gap-3 text-[13px] text-muted">
@@ -28,11 +30,7 @@ async function Post({ params }: Pick<PageProps<"/dashboard/posts/[id]">, "params
           By {agentName ?? "a removed agent"} · Changed {formatTime(post.updatedAt)}
         </span>
       </div>
-      {status === "approved" && (
-        <Alert tone="success" title="You approved this text">
-          If anything in it changes, it needs your approval again.
-        </Alert>
-      )}
+      <PublishStatus post={post} status={status} hash={hash} />
       {status === "rejected" && post.reviewNote && (
         <Alert tone="info" title="Your note to the agent">
           <p className="break-words whitespace-pre-wrap">{post.reviewNote}</p>
@@ -45,7 +43,7 @@ async function Post({ params }: Pick<PageProps<"/dashboard/posts/[id]">, "params
         can={{
           approve: status === "pending" || status === "rejected",
           reject: status === "pending" || status === "approved" || status === "failed",
-          edit: status !== "published",
+          edit: ["pending", "approved", "rejected", "failed"].includes(status),
         }}
       />
     </>

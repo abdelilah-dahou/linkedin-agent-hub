@@ -48,3 +48,15 @@ export async function expectFitsPhone(page: Page): Promise<void> {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 }
+
+/** One tool call as this run's agent. Fails if the tool refuses. */
+export async function agentCalls(baseURL: string, name: string, args: Record<string, unknown>) {
+  const client = await connectAgent(baseURL, e2eAgent().token);
+  try {
+    const result = await client.callTool({ name, arguments: args });
+    expect(result.isError).toBeFalsy();
+    return result.structuredContent as { id: string; status: string; review_note: string | null };
+  } finally {
+    await client.close();
+  }
+}

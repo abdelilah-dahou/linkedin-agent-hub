@@ -10,11 +10,16 @@ and rewrites of your headline, About and experience. **Nothing is published unti
 
 Built with Next.js 16 on Vercel, Postgres (Neon) through Drizzle, and `mcp-handler`.
 
-## Status
+## Reviewing and publishing
 
-The skeleton is in place: the MCP endpoint with token auth and a `whoami` tool, the database
-schema, encryption for LinkedIn tokens, and the factory's gates and CI. Features arrive as
-tickets the factory agent implements (see [Factory](#factory)).
+1. An agent sends a draft. It appears under **Posts**, or **Profile** for a profile rewrite.
+2. You edit it, approve it, or reject it with a note the agent can read. Approval covers the exact
+   text: if anything changes afterwards, you approve it again.
+3. On an approved post, choose **Publish to LinkedIn**. Nothing goes out on its own.
+
+A post is sent to LinkedIn once, however many times you click. If LinkedIn refuses it, the post shows
+the reason and you can try again. If LinkedIn's answer never arrives, the app does not guess and does
+not retry: it asks you to look at your LinkedIn profile and say whether the post is there.
 
 ## Connecting an agent
 

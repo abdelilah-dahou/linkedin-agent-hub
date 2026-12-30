@@ -87,7 +87,7 @@ const RECENT = 30;
 
 /** Everything that needs the owner, and the latest of the rest. */
 export async function listPosts(db: Database) {
-  const open: PostRow["status"][] = ["pending", "approved", "failed"];
+  const open: PostRow["status"][] = ["pending", "approved", "failed", "publishing", "unknown"];
   const waiting = await postsWithAgent(db).where(inArray(posts.status, open)).orderBy(desc(posts.updatedAt));
   const done = await postsWithAgent(db)
     .where(inArray(posts.status, ["published", "rejected"]))

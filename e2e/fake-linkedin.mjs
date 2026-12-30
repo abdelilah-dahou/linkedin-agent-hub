@@ -2,7 +2,8 @@
 // playwright.config.ts) and the app reaches it through LINKEDIN_FAKE_URL.
 //
 // The browser's `fake_member` cookie picks who is signed in to "LinkedIn": owner (default),
-// stranger, or cancel (closes the consent page). Everything else follows LinkedIn's documentation.
+// stranger, or cancel (closes the consent page). Words in a post make LinkedIn misbehave: see
+// createPost(). GET /posts lists what is "online". Everything else follows LinkedIn's documentation.
 
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
@@ -13,9 +14,22 @@ const members = { owner: FAKE_OWNER, stranger: { sub: "stranger-sub", name: "Sam
 
 const SIXTY_DAYS = 5_184_000;
 
-/** One-time codes and issued tokens. */
+/** One-time codes, issued tokens, and posts that are "online". */
 const codes = new Map();
 const tokens = new Map();
+const online = [];
+
+/** Gives out a token without the sign-in pages, for tests that start after them. */
+export function issueToken(scope = "openid,profile,w_member_social") {
+  const token = `fake-${randomUUID()}`;
+  tokens.set(token, { member: FAKE_OWNER, scope });
+  return token;
+}
+
+/** What is "online" on the fake LinkedIn, as it was sent. */
+export function postsOnline() {
+  return online;
+}
 
 async function readBody(request) {
   const chunks = [];
@@ -71,6 +85,27 @@ function userinfo(request, response) {
   send(response, 200, grant.member);
 }
 
+async function createPost(request, response) {
+  const grant = tokenGrant(request);
+  const post = JSON.parse(await readBody(request));
+  const text = post.commentary ?? "";
+  if (!grant || text.includes("revoked access")) {
+    return send(response, 401, { status: 401, code: "REVOKED_ACCESS_TOKEN", message: "The token used in the request has been revoked by the user" });
+  }
+  if (request.headers["linkedin-version"] !== "202611") return send(response, 426, { status: 426, code: "NONEXISTENT_VERSION", message: "Requested version is not active" });
+  const permitted = grant.scope.includes("w_member_social") && post.author === `urn:li:person:${grant.member.sub}`;
+  if (!permitted || request.headers["x-restli-protocol-version"] !== "2.0.0") return send(response, 403, { status: 403, message: "Not enough permissions" });
+  if (text.includes("refused content")) return send(response, 422, { status: 422, message: "Content is not allowed" });
+
+  // Slow enough for a second click to arrive while the first is still being sent.
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  online.push(post);
+  // The post is online, but the app never hears about it.
+  if (text.includes("lost answer")) return request.socket.destroy();
+  if (text.includes("server trouble")) return send(response, 500, { status: 500, message: "Internal error" });
+  send(response, 201, undefined, { "x-restli-id": `urn:li:share:${7_000_000_000 + online.length}` });
+}
+
 export function createFakeLinkedIn() {
   return createServer(async (request, response) => {
     const url = new URL(request.url ?? "/", "http://fake");
@@ -79,6 +114,8 @@ export function createFakeLinkedIn() {
     if (route === "GET /oauth/v2/authorization") return authorize(request, response, url);
     if (route === "POST /oauth/v2/accessToken") return accessToken(request, response);
     if (route === "GET /v2/userinfo") return userinfo(request, response);
+    if (route === "POST /rest/posts") return createPost(request, response);
+    if (route === "GET /posts") return send(response, 200, online);
     send(response, 404, { message: "Not found", status: 404 });
   });
 }

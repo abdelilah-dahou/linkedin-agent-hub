@@ -4,14 +4,15 @@ import { Suspense } from "react";
 import { formatTime } from "@/components/format";
 import { requireOwner } from "@/server/auth/owner";
 import { getDb } from "@/server/db";
+import { currentStatus } from "@/server/drafts/publish";
 import { countNewRewrites, listPosts } from "@/server/drafts/review";
 import { PostStatus } from "./posts/status";
 
 export const metadata: Metadata = { title: "Posts · LinkedIn Agent Hub" };
 
 const groups = [
-  { title: "Waiting for you", statuses: ["pending"] },
-  { title: "Approved, not published", statuses: ["approved", "failed"] },
+  { title: "Waiting for you", statuses: ["pending", "unknown"] },
+  { title: "Approved, not published", statuses: ["approved", "failed", "publishing"] },
   { title: "Done", statuses: ["published", "rejected"] },
 ];
 
@@ -35,7 +36,7 @@ async function Posts() {
         </div>
       )}
       {groups.map(({ title, statuses }) => {
-        const inGroup = posts.filter(({ post }) => statuses.includes(post.status));
+        const inGroup = posts.filter(({ post }) => statuses.includes(currentStatus(post)));
         if (inGroup.length === 0) return null;
         return (
           <section key={title} className="flex flex-col gap-3">
@@ -46,7 +47,7 @@ async function Posts() {
                   <Link href={`/dashboard/posts/${post.id}`} className="cm-card flex flex-col gap-2 hover:border-line-strong">
                     <span className="line-clamp-3 break-words whitespace-pre-wrap">{post.body}</span>
                     <span className="flex flex-wrap items-center gap-2 text-[13px] text-muted">
-                      <PostStatus status={post.status} />
+                      <PostStatus status={currentStatus(post)} />
                       {agentName ?? "Removed agent"} · {formatTime(post.updatedAt)}
                     </span>
                   </Link>

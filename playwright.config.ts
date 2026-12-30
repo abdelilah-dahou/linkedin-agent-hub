@@ -10,6 +10,7 @@ const baseURL = `http://127.0.0.1:${port}`;
 const fakePort = port + 1;
 /** A second copy of the app with no owner chosen yet, for the first-time setup journey. */
 const setupPort = port + 2;
+process.env.E2E_LINKEDIN_URL = `http://127.0.0.1:${fakePort}`;
 process.env.E2E_SETUP_URL = `http://127.0.0.1:${setupPort}`;
 
 function app(appPort: number, ownerSub: string) {
@@ -38,7 +39,17 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["list"]] : "list",
   use: { baseURL, trace: "retain-on-failure" },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: "chromium", testIgnore: /publish\.spec/, use: { ...devices["Desktop Chrome"] } },
+    // Publishing can end the app's one LinkedIn connection, so it runs alone, after the rest.
+    {
+      name: "publishing",
+      testMatch: /publish\.spec/,
+      use: { ...devices["Desktop Chrome"] },
+      dependencies: ["chromium"],
+      fullyParallel: false,
+    },
+  ],
   webServer: [
     {
       command: "node e2e/fake-linkedin.mjs",
