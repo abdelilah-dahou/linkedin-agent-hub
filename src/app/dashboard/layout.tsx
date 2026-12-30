@@ -17,8 +17,13 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
           </form>
         </div>
         <nav aria-label="Dashboard" className="mx-auto flex w-full max-w-4xl gap-5 overflow-x-auto px-4">
-          <NavLink href="/dashboard">Posts</NavLink>
-          <NavLink href="/dashboard/agents">Agents</NavLink>
+          {/* The active tab depends on the address, which is not known while prerendering. */}
+          <Suspense fallback={<span className="h-10" />}>
+            <NavLink href="/dashboard">Posts</NavLink>
+            <NavLink href="/dashboard/profile">Profile</NavLink>
+            <NavLink href="/dashboard/agents">Agents</NavLink>
+            <NavLink href="/dashboard/activity">Activity</NavLink>
+          </Suspense>
         </nav>
       </header>
       <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-6 sm:py-10">

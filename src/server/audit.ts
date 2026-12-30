@@ -1,4 +1,5 @@
 import "server-only";
+import { desc, lt } from "drizzle-orm";
 import type { Database } from "./db";
 import { auditLog } from "./db/schema";
 
@@ -20,4 +21,18 @@ export async function recordAudit(db: Pick<Database, "insert">, entry: AuditEntr
     target: entry.target ?? null,
     detail: entry.detail ?? null,
   });
+}
+
+const PAGE = 50;
+
+/** One page of the log, newest first. Pass the last id of a page to get the one after it. */
+export async function readAudit(db: Pick<Database, "select">, before?: number) {
+  const rows = await db
+    .select()
+    .from(auditLog)
+    .where(before === undefined ? undefined : lt(auditLog.id, before))
+    .orderBy(desc(auditLog.id))
+    .limit(PAGE + 1);
+  const entries = rows.slice(0, PAGE);
+  return { entries, next: rows.length > PAGE ? entries[PAGE - 1].id : null };
 }
