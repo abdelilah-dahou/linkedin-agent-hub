@@ -87,7 +87,9 @@ database, and without these values they can neither read your LinkedIn token nor
 ## Connecting LinkedIn
 
 1. On the [LinkedIn developer portal](https://www.linkedin.com/developers/apps), create an app. It
-   asks for a name, a LinkedIn Page, a privacy policy URL and a logo.
+   asks for a name, a LinkedIn Page, a privacy policy URL and a logo. This app has a page for the URL:
+   `https://YOUR-APP.vercel.app/privacy`. If you run your own copy, first put your own name and contact
+   in `src/app/privacy/page.tsx`.
 2. In the app's **Products** tab, add **Sign In with LinkedIn using OpenID Connect** and
    **Share on LinkedIn**.
 3. In the **Auth** tab, add this redirect URL, with your own domain:

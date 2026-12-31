@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { Alert } from "@/components/alert";
 import { Wordmark } from "@/components/wordmark";
@@ -50,6 +51,9 @@ export default function SignIn({ searchParams }: PageProps<"/sign-in">) {
           Continue with LinkedIn
         </a>
       </div>
+      <Link href="/privacy" className="cm-link self-start">
+        Privacy
+      </Link>
     </main>
   );
 }

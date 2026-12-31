@@ -44,6 +44,11 @@ export default function Home() {
           </li>
         ))}
       </ol>
+      <footer>
+        <Link href="/privacy" className="cm-link">
+          Privacy
+        </Link>
+      </footer>
     </main>
   );
 }
